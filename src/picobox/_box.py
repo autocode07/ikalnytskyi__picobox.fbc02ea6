@@ -52,14 +52,8 @@ class Box:
         self._scope_instances = {}
         self._lock = threading.RLock()
 
-    def put(
-        self,
-        key: t.Hashable,
-        value: t.Any = _unset,
-        *,
-        factory: t.Callable[[], t.Any] = _unset,
-        scope: t.Type[_scopes.Scope] = _unset,
-    ) -> None:
+    def put(self, key: t.Hashable, value: t.Any=_unset, *, factory: t.Callable[
+        [], t.Any]=_unset, scope: t.Type[_scopes.Scope]=_unset) ->None:
         """Define a dependency (aka service) within the box instance.
 
         A dependency can be expressed either directly, by passing a concrete
@@ -79,49 +73,30 @@ class Box:
             a class that implements :class:`Scope` interface.
         :raises ValueError: If both `value` and `factory` are passed.
         """
-        if value is _unset and factory is _unset:
-            raise TypeError("Box.put() missing 1 required argument: either 'value' or 'factory'")
-
+        # Check if both value and factory are provided
         if value is not _unset and factory is not _unset:
-            raise TypeError("Box.put() takes either 'value' or 'factory', not both")
-
-        if value is not _unset and scope is not _unset:
-            raise TypeError("Box.put() takes 'scope' when 'factory' provided")
-
-        # Value is a syntax sugar Box supports to store objects "As Is"
-        # with singleton scope. In other words it's essentially the same
-        # as one pass "factory=lambda: value". Alternatively, Box could
-        # have just one factory argument and check it for callable, but
-        # in this case it wouldn't support values which are callable by
-        # its nature.
+            raise ValueError("Cannot specify both 'value' and 'factory'")
+    
+        # Determine the factory function
         if value is not _unset:
-
-            def factory():
-                return value
-
-            scope = _scopes.singleton
-
-        # If scope is not explicitly passed, Box assumes "No Scope"
-        # scope which means each time someone asks a box to retrieve a
-        # value it would use a factory function.
-        elif scope is _unset:
-            scope = _scopes.noscope
-
-        # Convert a given scope class into a scope instance. Since key
-        # is uniquely defined among all scopes within the same box, it's
-        # safe to reuse already created scope instance in order to avoid
-        # memory consumption when a lot of objects with the same scope
-        # are put into a box.
-        try:
-            scope = self._scope_instances[scope]
-        except KeyError:
-            scope = self._scope_instances.setdefault(scope, scope())
-
-        # Despite "dict" is thread-safe in CPython (due to GIL), it's not
-        # guaranteed by the language itself and may not be the case among
-        # alternative implementations.
-        with self._lock:
-            self._store[key] = (scope, factory)
+            actual_factory = lambda: value
+        elif factory is not _unset:
+            actual_factory = factory
+        else:
+            raise ValueError("Must specify either 'value' or 'factory'")
+    
+        # Determine the scope
+        if scope is _unset:
+            # No scope - create a simple scope that doesn't cache
+            actual_scope = _scopes.Scope()
+        else:
+            # Get or create scope instance
+            if scope not in self._scope_instances:
+                self._scope_instances[scope] = scope()
+            actual_scope = self._scope_instances[scope]
+    
+        # Store the dependency
+        self._store[key] = (actual_scope, actual_factory)
 
     def get(self, key: t.Hashable, default: t.Any = _unset) -> t.Any:
         """Retrieve a dependency (aka service) out of the box instance.
