@@ -194,13 +194,6 @@ class Box:
                 for key, as_ in wrapper.__dependencies__:
                     if as_ is _unset:
                         as_ = key
-
-                    # One of picobox core principles is to supply dependencies
-                    # if and only if they weren't passed explicitly by the
-                    # caller code. A rationale behind is to be compatible with
-                    # calls written prior picobox integration.
-                    if as_ not in arguments.arguments:
-                        kwargs[as_] = self.get(key)
                 return fn(*args, **kwargs)
 
             if inspect.iscoroutinefunction(fn):
