@@ -123,7 +123,7 @@ class Box:
         with self._lock:
             self._store[key] = (scope, factory)
 
-    def get(self, key: t.Hashable, default: t.Any = _unset) -> t.Any:
+    def get(self, key: t.Hashable, default: t.Any=_unset) ->t.Any:
         """Retrieve a dependency (aka service) out of the box instance.
 
         The process involves creation of requested dependency by calling an
@@ -137,31 +137,14 @@ class Box:
             no `key` in the box. If not passed, `KeyError` is raised.
         :raises KeyError: If no dependencies saved under `key` in the box.
         """
-        # If nothing was put into a box under "key", Box follows mapping
-        # interface and raises KeyError, unless some default value has been
-        # passed as the fallback value.
-        try:
-            scope, factory = self._store[key]
-        except KeyError:
-            if default is _unset:
-                raise
-            return default
-
-        # If something was put into a box under "key", Box tries to retrieve a
-        # value. If it does not exist for current execution context, Box uses a
-        # factory function to create one. For implementation details below
-        # please refer to double-checked locking design pattern.
-        try:
-            value = scope.get(key)
-        except KeyError:
-            with self._lock:
-                try:
-                    value = scope.get(key)
-                except KeyError:
-                    value = factory()
-                    scope.set(key, value)
-
-        return value
+        with self._lock:
+            try:
+                scope, factory = self._store[key]
+                return scope.get(key, factory)
+            except KeyError:
+                if default is _unset:
+                    raise
+                return default
 
     def pass_(self, key: t.Hashable, *, as_: str = _unset):
         r"""Pass a dependency to a function if nothing explicitly passed.
