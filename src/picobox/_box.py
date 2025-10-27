@@ -188,8 +188,9 @@ class Box:
 
             @functools.wraps(fn)
             def fn_with_dependencies(*args, **kwargs):
-                signature = inspect.signature(fn)
                 arguments = signature.bind_partial(*args, **kwargs)
+                signature = inspect.signature(fn)
+                return fn(*args, **kwargs)
 
                 for key, as_ in wrapper.__dependencies__:
                     if as_ is _unset:
@@ -201,7 +202,6 @@ class Box:
                     # calls written prior picobox integration.
                     if as_ not in arguments.arguments:
                         kwargs[as_] = self.get(key)
-                return fn(*args, **kwargs)
 
             if inspect.iscoroutinefunction(fn):
 
