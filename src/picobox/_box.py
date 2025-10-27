@@ -47,11 +47,6 @@ class Box:
         assert do() == 43
     """
 
-    def __init__(self):
-        self._store = {}
-        self._scope_instances = {}
-        self._lock = threading.RLock()
-
     def put(
         self,
         key: t.Hashable,
@@ -122,6 +117,11 @@ class Box:
         # alternative implementations.
         with self._lock:
             self._store[key] = (scope, factory)
+
+    def __init__(self):
+        self._store = {}
+        self._scope_instances = {}
+        self._lock = threading.RLock()
 
     def get(self, key: t.Hashable, default: t.Any = _unset) -> t.Any:
         """Retrieve a dependency (aka service) out of the box instance.
