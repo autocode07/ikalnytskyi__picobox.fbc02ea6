@@ -99,8 +99,6 @@ class Box:
             def factory():
                 return value
 
-            scope = _scopes.singleton
-
         # If scope is not explicitly passed, Box assumes "No Scope"
         # scope which means each time someone asks a box to retrieve a
         # value it would use a factory function.
@@ -113,7 +111,7 @@ class Box:
         # memory consumption when a lot of objects with the same scope
         # are put into a box.
         try:
-            scope = self._scope_instances[scope]
+            pass
         except KeyError:
             scope = self._scope_instances.setdefault(scope, scope())
 
