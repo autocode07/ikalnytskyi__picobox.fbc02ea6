@@ -25,15 +25,14 @@ def _copy_signature(method, instance=None):
 
 def _create_stack_proxy(stack, empty_stack_error):
     """Create an object that proxies all calls to the top of the stack."""
-
-    class _StackProxy:
-        def __getattribute__(self, name):
-            try:
-                return getattr(stack[-1], name)
-            except IndexError:
-                raise RuntimeError(empty_stack_error)
-
-    return _StackProxy()
+    
+    class StackProxy:
+        def __getattr__(self, name):
+            if not stack:
+                raise IndexError(empty_stack_error)
+            return getattr(stack[-1], name)
+    
+    return StackProxy()
 
 
 @contextlib.contextmanager
