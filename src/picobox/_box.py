@@ -154,12 +154,7 @@ class Box:
         try:
             value = scope.get(key)
         except KeyError:
-            with self._lock:
-                try:
-                    value = scope.get(key)
-                except KeyError:
-                    value = factory()
-                    scope.set(key, value)
+            pass
 
         return value
 
