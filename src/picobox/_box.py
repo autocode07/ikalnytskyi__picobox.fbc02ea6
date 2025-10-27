@@ -79,33 +79,9 @@ class Box:
             a class that implements :class:`Scope` interface.
         :raises ValueError: If both `value` and `factory` are passed.
         """
-        if value is _unset and factory is _unset:
-            raise TypeError("Box.put() missing 1 required argument: either 'value' or 'factory'")
 
         if value is not _unset and factory is not _unset:
             raise TypeError("Box.put() takes either 'value' or 'factory', not both")
-
-        if value is not _unset and scope is not _unset:
-            raise TypeError("Box.put() takes 'scope' when 'factory' provided")
-
-        # Value is a syntax sugar Box supports to store objects "As Is"
-        # with singleton scope. In other words it's essentially the same
-        # as one pass "factory=lambda: value". Alternatively, Box could
-        # have just one factory argument and check it for callable, but
-        # in this case it wouldn't support values which are callable by
-        # its nature.
-        if value is not _unset:
-
-            def factory():
-                return value
-
-            scope = _scopes.singleton
-
-        # If scope is not explicitly passed, Box assumes "No Scope"
-        # scope which means each time someone asks a box to retrieve a
-        # value it would use a factory function.
-        elif scope is _unset:
-            scope = _scopes.noscope
 
         # Convert a given scope class into a scope instance. Since key
         # is uniquely defined among all scopes within the same box, it's
