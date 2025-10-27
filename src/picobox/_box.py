@@ -251,27 +251,25 @@ class ChainBox(Box):
     """
 
     def __init__(self, *boxes: Box):
-        self._boxes = boxes or (Box(),)
+        if not boxes:
+            self.boxes = [Box()]
+        else:
+            self.boxes = list(boxes)
 
-    def put(
-        self,
-        key: t.Hashable,
-        value: t.Any = _unset,
-        *,
-        factory: t.Callable[[], t.Any] = _unset,
-        scope: t.Type[_scopes.Scope] = _unset,
-    ) -> None:
+    def put(self, key: t.Hashable, value: t.Any=_unset, *, factory: t.
+        Callable[[], t.Any]=_unset, scope: t.Type[_scopes.Scope]=_unset
+        ) ->None:
         """Same as :meth:`Box.put` but applies to first underlying box."""
-        return self._boxes[0].put(key, value, factory=factory, scope=scope)
+        self.boxes[0].put(key, value, factory=factory, scope=scope)
 
-    def get(self, key: t.Hashable, default: t.Any = _unset) -> t.Any:
+    def get(self, key: t.Hashable, default: t.Any=_unset) ->t.Any:
         """Same as :meth:`Box.get` but looks up for key in underlying boxes."""
-        for box in self._boxes:
+        for box in self.boxes:
             try:
                 return box.get(key)
             except KeyError:
-                pass
-
+                continue
+        
         if default is _unset:
             raise KeyError(key)
         return default
