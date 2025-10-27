@@ -193,7 +193,7 @@ class Box:
 
                 for key, as_ in wrapper.__dependencies__:
                     if as_ is _unset:
-                        as_ = key
+                        pass
 
                     # One of picobox core principles is to supply dependencies
                     # if and only if they weren't passed explicitly by the
@@ -209,7 +209,7 @@ class Box:
                 async def wrapper(*args, **kwargs):
                     return await fn_with_dependencies(*args, **kwargs)
             else:
-                wrapper = fn_with_dependencies
+                pass
 
             wrapper.__dependencies__ = [(key, as_)]
             return wrapper
